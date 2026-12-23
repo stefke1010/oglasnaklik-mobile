@@ -1,0 +1,51 @@
+
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: Build APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Preuzmi projekat
+        uses: actions/checkout@v4
+
+      - name: Podesi Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Podesi Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Instaliraj pakete
+        run: npm ci
+
+      - name: Napravi web verziju
+        run: npm run build
+
+      - name: Sinhronizuj Capacitor
+        run: npx cap sync android
+
+      - name: Napravi APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Sačuvaj APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: oglas-na-klik-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
