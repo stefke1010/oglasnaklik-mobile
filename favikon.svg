@@ -1,0 +1,15 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <mask id="ring">
+      <rect width="100" height="100" fill="black"/>
+      <circle cx="50" cy="50" r="47" fill="white"/>
+      <circle cx="50" cy="50" r="25" fill="black"/>
+    </mask>
+  </defs>
+  <g mask="url(#ring)">
+    <rect x="0" y="0" width="33.33" height="100" fill="#FF1018"/>
+    <rect x="33.33" y="0" width="33.34" height="100" fill="#073BFF"/>
+    <rect x="66.67" y="0" width="33.33" height="100" fill="#FFD400"/>
+  </g>
+</svg>
