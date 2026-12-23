@@ -2,6 +2,8 @@
 import { useState, type FormEvent } from "react";
 import "./auth.css";
 
+const API_URL = "https://www.oglasnaklik.iz.rs/api/auth";
+
 export default function Prijava() {
   const [username, setUsername] = useState("");
   const [lozinka, setLozinka] = useState("");
@@ -14,9 +16,12 @@ export default function Prijava() {
     setUcitavanje(true);
 
     try {
-      const odgovor = await fetch("/api/auth", {
+      const odgovor = await fetch(API_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
         body: JSON.stringify({
           akcija: "login",
           username: username.trim(),
@@ -24,7 +29,17 @@ export default function Prijava() {
         }),
       });
 
-      const podaci = await odgovor.json();
+      const tekst = await odgovor.text();
+
+      let podaci;
+
+      try {
+        podaci = JSON.parse(tekst);
+      } catch {
+        throw new Error(
+          "Server nije vratio JSON odgovor. Proveri API adresu i podešavanja servera."
+        );
+      }
 
       if (!odgovor.ok || !podaci.uspeh) {
         throw new Error(podaci.greska || "Prijava nije uspela.");
@@ -38,7 +53,9 @@ export default function Prijava() {
       window.location.href = "/";
     } catch (error) {
       setGreska(
-        error instanceof Error ? error.message : "Došlo je do greške."
+        error instanceof Error
+          ? error.message
+          : "Došlo je do greške."
       );
     } finally {
       setUcitavanje(false);
@@ -53,12 +70,14 @@ export default function Prijava() {
         </a>
 
         <h1>Dobro došli nazad</h1>
+
         <p className="auth-description">
           Prijavite se na svoj nalog i nastavite tamo gde ste stali.
         </p>
 
         <form className="auth-form" onSubmit={prijavi}>
           <label htmlFor="username">Korisničko ime</label>
+
           <input
             id="username"
             type="text"
@@ -70,6 +89,7 @@ export default function Prijava() {
           />
 
           <label htmlFor="lozinka">Lozinka</label>
+
           <input
             id="lozinka"
             type="password"
@@ -80,7 +100,9 @@ export default function Prijava() {
             required
           />
 
-          {greska && <div className="auth-error">{greska}</div>}
+          {greska && (
+            <div className="auth-error">{greska}</div>
+          )}
 
           <button type="submit" disabled={ucitavanje}>
             {ucitavanje ? "Prijavljivanje..." : "Prijavite se"}
